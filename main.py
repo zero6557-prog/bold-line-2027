@@ -13,10 +13,18 @@ PREDICTION = (
 )
 
 
+def validate_entry(line: str) -> str:
+    """The sealed scorer only accepts 1-200 non-blank UTF-8 characters."""
+    cleaned = line.strip()
+    if not cleaned:
+        raise ValueError("entry must not be blank")
+    if not 1 <= len(cleaned) <= 200:
+        raise ValueError(f"entry length {len(cleaned)} out of range")
+    return cleaned
+
+
 def main() -> None:
-    # The sealed scorer only accepts 1-200 non-blank UTF-8 characters.
-    line = PREDICTION.strip()
-    assert 1 <= len(line) <= 200, f"entry length {len(line)} out of range"
+    line = validate_entry(PREDICTION)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line)
